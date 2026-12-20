@@ -1,7 +1,7 @@
 // STOPER — by Kareem Emad | Admin dashboard (Google sign-in, admin email only)
 import { db, auth, ADMIN_EMAIL, PLACEHOLDER_WHATSAPP, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, compressImage, DAY_NAMES, clone } from './config.js?v=3';
 import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import { GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
 const STATUS = { pending:'قيد الانتظار', confirmed:'مؤكد', cancelled:'ملغي', completed:'مكتمل' };
 let root, bookings = [], services = [], providers = [], settings = clone(DEFAULT_SETTINGS);
@@ -12,7 +12,7 @@ const $ = id => document.getElementById(id);
 const val = id => ($(id)?.value || '').trim();
 
 export function renderAdmin(el, addUnsub){
-  root = el;
+  root = el; getRedirectResult(auth).catch(e => { console.error(e); toast('تعذر إكمال تسجيل الدخول: ' + (e.code||e.message), false); });
   const unsub = onAuthStateChanged(auth, user => {
     if(!user) return paintLogin();
     if((user.email||'').toLowerCase() !== ADMIN_EMAIL){
@@ -40,8 +40,8 @@ function paintLogin(){
   $('gBtn').onclick = async () => {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt:'select_account' });
-    try{ await signInWithPopup(auth, provider); }
-    catch(e){ console.error(e); toast('تعذر تسجيل الدخول، حاول مرة أخرى', false); }
+    try{ const isMobile = window.matchMedia('(pointer:coarse)').matches || window.innerWidth < 860; if(isMobile){ toast('جاري تحويلك لتسجيل الدخول بـ Google…'); await signInWithRedirect(auth, provider); } else { await signInWithPopup(auth, provider); } }
+    catch(e){ console.error(e); if(e.code==='auth/popup-blocked' || e.code==='auth/popup-closed-by-user' || e.code==='auth/cancelled-popup-request'){ toast('جاري تحويلك لتسجيل الدخول…'); await signInWithRedirect(auth, provider).catch(()=>{}); } else toast('تعذر تسجيل الدخول: ' + (e.code||e.message) + ' — افتح الرابط في Chrome أو Safari وليس داخل تطبيق آخر', false); }
   };
 }
 
