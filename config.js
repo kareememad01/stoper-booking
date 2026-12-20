@@ -6,7 +6,7 @@ import { getFirestore } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase
 import { getAuth } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
 export const ADMIN_EMAIL = 'kareememad12007925@gmail.com';
-export const PLACEHOLDER_WHATSAPP = '201000000000';
+export const PLACEHOLDER_WHATSAPP = '201000000000';export const clone = o => JSON.parse(JSON.stringify(o));
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCh82OtcvzRof1U3LnoVJ_WX1ED04x9Iek',
