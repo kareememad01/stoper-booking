@@ -1,10 +1,10 @@
 // STOPER — by Kareem Emad | Admin dashboard (Google sign-in, admin email only)
-import { db, auth, ADMIN_EMAIL, PLACEHOLDER_WHATSAPP, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, compressImage, DAY_NAMES } from './config.js';
+import { db, auth, ADMIN_EMAIL, PLACEHOLDER_WHATSAPP, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, compressImage, DAY_NAMES, clone } from './config.js?v=3';
 import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 import { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 
 const STATUS = { pending:'قيد الانتظار', confirmed:'مؤكد', cancelled:'ملغي', completed:'مكتمل' };
-let root, bookings = [], services = [], providers = [], settings = structuredClone(DEFAULT_SETTINGS);
+let root, bookings = [], services = [], providers = [], settings = clone(DEFAULT_SETTINGS);
 let tab = 'bookings', settingsPainted = false;
 let editSvc = null, editProv = null, svcImage = '', provImage = '', heroImage = '';
 let fSearch = '', fDate = '', fStatus = '';
@@ -96,7 +96,7 @@ function paintDashboard(user, addUnsub){
     if(tab==='providers') paintProviderList();
   }));
   addUnsub(onSnapshot(doc(db,'settings','main'), snap => {
-    if(snap.exists()) settings = { ...structuredClone(DEFAULT_SETTINGS), ...snap.data() };
+    if(snap.exists()) settings = { ...clone(DEFAULT_SETTINGS), ...snap.data() };
     if(tab==='settings' && !settingsPainted) paintSettings();
   }));
   paintStats(); paintTab();
@@ -162,13 +162,13 @@ function paintBookings(){
         <button class="btn danger sm" data-act="delete" data-id="${esc(b.id)}">🗑 حذف</button>
       </div></div>`;
   }).join('');
-  el.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => bookingAction(btn.dataset.id, btn.dataset.act));
+  el.querySelectorAll('[data-act]').forEach(btn => btn.onclick = () => bookingAction(btn.dataset.id, btn.dataset.act, btn));
 }
-async function bookingAction(id, act){
+async function bookingAction(id, act, btn){
   const b = bookings.find(x => x.id===id); if(!b) return;
   try{
     if(act==='delete'){
-      if(!confirm(`حذف حجز ${b.customerName} نهائياً؟`)) return;
+      if(btn && !btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='⚠️ اضغط مرة أخرى للتأكيد'; return; }
       const batch = writeBatch(db);
       batch.delete(doc(db,'bookings',id));
       batch.delete(doc(db,'slots',id));
@@ -260,7 +260,7 @@ function paintServiceList(){
   });
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const s = services.find(x => x.id===b.dataset.del);
-    if(!confirm(`حذف خدمة «${s?.name}» نهائياً؟`)) return;
+    if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='⚠️ اضغط مرة أخرى للتأكيد'; return; }
     await deleteDoc(doc(db,'services',b.dataset.del)); toast('تم حذف الخدمة');
     if(editSvc===b.dataset.del) resetServiceForm();
   });
@@ -331,7 +331,7 @@ function paintProviderList(){
   });
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const p = providers.find(x => x.id===b.dataset.del);
-    if(!confirm(`حذف «${p?.name}» نهائياً؟`)) return;
+    if(!b.dataset.armed){ b.dataset.armed='1'; b.textContent='⚠️ اضغط مرة أخرى للتأكيد'; return; }
     await deleteDoc(doc(db,'providers',b.dataset.del)); toast('تم الحذف');
     if(editProv===b.dataset.del) resetProviderForm();
   });
