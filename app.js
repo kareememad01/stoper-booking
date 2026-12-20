@@ -264,7 +264,7 @@ async function submitBooking(e){
     return toast('عذراً، هذا الموعد تم حجزه للتو أو لم يعد متاحاً. اختر وقتاً آخر من فضلك', false);
   }
   const msg = [
-    `مرحباً ${settings.businessName||''} 👋`,
+    `مرحباً ${settings.businessName||''}`,
     'أود تأكيد حجز موعد:',
     `• الخدمة: ${s.name} (${money(s.price)})`,
     p ? `• مقدم الخدمة: ${p.name}` : null,
@@ -273,7 +273,7 @@ async function submitBooking(e){
     `• الاسم: ${name}`,
     `• الموبايل: ${phoneRaw}`,
     notes ? `• ملاحظات: ${notes}` : null,
-    'شكراً لكم 🌸'
+    'شكراً لكم'
   ].filter(Boolean).join('\n');
   const waLink = `https://wa.me/${waNumber(settings.whatsapp)}?text=${encodeURIComponent(msg)}`;
   if(waWin) waWin.location.href = waLink;
