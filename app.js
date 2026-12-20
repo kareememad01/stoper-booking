@@ -1,5 +1,5 @@
 // STOPER — by Kareem Emad | Public booking flow + privacy + routing
-import { db, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, DAY_NAMES, clone } from './config.js?v=3';
+import { db, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, DAY_NAMES, clone } from './config.js?v=4';
 import { collection, doc, onSnapshot, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
 const appEl = document.getElementById('app');
@@ -22,7 +22,7 @@ function route(){
   window.scrollTo(0,0);
   if(h.startsWith('#/admin')){
     appEl.innerHTML = '<div class="loading">جاري تحميل لوحة التحكم…</div>';
-    import('./admin.js?v=3').then(m => m.renderAdmin(appEl, u => unsubs.push(u)))
+    import('./admin.js?v=4').then(m => m.renderAdmin(appEl, u => unsubs.push(u)))
       .catch(e => { appEl.innerHTML = '<div class="loading">تعذر تحميل لوحة التحكم، حدّث الصفحة</div>'; console.error(e); });
   } else if(h.startsWith('#/privacy')){
     renderPrivacy();
@@ -42,7 +42,7 @@ function renderHome(){
       <span class="badge">✦ حجز أونلاين — بدون تسجيل</span>
       <h1 id="bizName">…</h1>
       <p id="bizTagline"></p>
-      <a class="btn gold" href="#book" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'});return false;">احجز موعدك الآن ↓</a>
+      <a class="btn gold" href="#book" onclick="document.getElementById('book').scrollIntoView({behavior:'smooth'});return false;">احجز موعدك الآن ↓</a><div class="trust"><span>✓ بدون تسجيل حساب</span><span>⚡ مواعيد متاحة لحظياً</span><span>💬 تأكيد عبر واتساب</span><span>🔒 بدون حجز مكرر</span></div>
     </div>
   </section>
   <div class="wrap" id="book">
@@ -278,7 +278,7 @@ async function submitBooking(e){
   const waLink = `https://wa.me/${waNumber(settings.whatsapp)}?text=${encodeURIComponent(msg)}`;
   if(waWin) waWin.location.href = waLink;
   appEl.innerHTML = `<div class="wrap"><section class="step success">
-    <div class="big">🎉</div><h2>تم استلام حجزك بنجاح!</h2>
+    <div class="big">✓</div><h2>تم استلام حجزك بنجاح!</h2>
     <p><strong>${esc(s.name)}</strong>${p?` مع ${esc(p.name)}`:''}<br>${fmtDate(bookedDate)} — الساعة ${fmtTime(bookedTime)}</p>
     <p>أرسل رسالة الواتساب لتأكيد الحجز معنا، وسنتواصل معك عند الحاجة.</p>
     <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
