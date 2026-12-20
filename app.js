@@ -1,12 +1,12 @@
 // STOPER — by Kareem Emad | Public booking flow + privacy + routing
-import { db, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, DAY_NAMES } from './config.js';
+import { db, DEFAULT_SETTINGS, DEFAULT_SERVICES, DEFAULT_PROVIDERS, esc, money, imgUrl, dateStr, fmtDate, fmtTime, waNumber, toast, DAY_NAMES, clone } from './config.js?v=3';
 import { collection, doc, onSnapshot, query, where, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
 const appEl = document.getElementById('app');
 let unsubs = [];
 const clearUnsubs = () => { unsubs.forEach(u => { try{u();}catch(e){} }); unsubs = []; };
 
-let settings = structuredClone(DEFAULT_SETTINGS);
+let settings = clone(DEFAULT_SETTINGS);
 let services = [], providers = [], takenSlots = [];
 let sel = { serviceId:null, providerId:null, date:null, time:null };
 let slotsUnsub = null;
@@ -22,7 +22,7 @@ function route(){
   window.scrollTo(0,0);
   if(h.startsWith('#/admin')){
     appEl.innerHTML = '<div class="loading">جاري تحميل لوحة التحكم…</div>';
-    import('./admin.js').then(m => m.renderAdmin(appEl, u => unsubs.push(u)))
+    import('./admin.js?v=3').then(m => m.renderAdmin(appEl, u => unsubs.push(u)))
       .catch(e => { appEl.innerHTML = '<div class="loading">تعذر تحميل لوحة التحكم، حدّث الصفحة</div>'; console.error(e); });
   } else if(h.startsWith('#/privacy')){
     renderPrivacy();
@@ -78,7 +78,7 @@ function renderHome(){
   document.getElementById('bookForm').addEventListener('submit', submitBooking);
   // Live data: admin edits appear here without refresh
   unsubs.push(onSnapshot(doc(db,'settings','main'), snap => {
-    settings = snap.exists() ? { ...structuredClone(DEFAULT_SETTINGS), ...snap.data() } : structuredClone(DEFAULT_SETTINGS);
+    settings = snap.exists() ? { ...clone(DEFAULT_SETTINGS), ...snap.data() } : clone(DEFAULT_SETTINGS);
     paintHero(); paintDates(); paintSlots(); paintSummary();
   }, () => { paintHero(); paintDates(); }));
   unsubs.push(onSnapshot(collection(db,'services'), snap => {
@@ -239,7 +239,7 @@ async function submitBooking(e){
   const btn = document.getElementById('confirmBtn');
   btn.disabled = true; btn.textContent = 'جاري حفظ الحجز…';
   const waWin = window.open('about:blank','_blank');
-  const slotId = `${providerKey()}_${sel.date}_${sel.time.replace(':','')}`;
+  const bookedDate = sel.date, bookedTime = sel.time; const slotId = `${providerKey()}_${sel.date}_${sel.time.replace(':','')}`;
   const booking = {
     serviceId:s.id, serviceName:s.name,
     providerId:providerKey(), providerName:p?p.name:'بدون تفضيل',
@@ -268,8 +268,8 @@ async function submitBooking(e){
     'أود تأكيد حجز موعد:',
     `• الخدمة: ${s.name} (${money(s.price)})`,
     p ? `• مقدم الخدمة: ${p.name}` : null,
-    `• اليوم: ${fmtDate(sel.date)}`,
-    `• الوقت: ${fmtTime(sel.time)}`,
+    `• اليوم: ${fmtDate(bookedDate)}`,
+    `• الوقت: ${fmtTime(bookedTime)}`,
     `• الاسم: ${name}`,
     `• الموبايل: ${phoneRaw}`,
     notes ? `• ملاحظات: ${notes}` : null,
@@ -279,7 +279,7 @@ async function submitBooking(e){
   if(waWin) waWin.location.href = waLink;
   appEl.innerHTML = `<div class="wrap"><section class="step success">
     <div class="big">🎉</div><h2>تم استلام حجزك بنجاح!</h2>
-    <p><strong>${esc(s.name)}</strong>${p?` مع ${esc(p.name)}`:''}<br>${fmtDate(sel.date)} — الساعة ${fmtTime(sel.time)}</p>
+    <p><strong>${esc(s.name)}</strong>${p?` مع ${esc(p.name)}`:''}<br>${fmtDate(bookedDate)} — الساعة ${fmtTime(bookedTime)}</p>
     <p>أرسل رسالة الواتساب لتأكيد الحجز معنا، وسنتواصل معك عند الحاجة.</p>
     <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
       <a class="btn wa" href="${waLink}" target="_blank" rel="noopener">💬 إرسال التأكيد عبر واتساب</a>
